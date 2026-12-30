@@ -1,0 +1,113 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "الرئيسية";
+    var canSeeMoney = User.IsInRole("Admin") || User.IsInRole("Receptionist");
+    var canBook = User.IsInRole("Admin") || User.IsInRole("Receptionist");
+
+    var now = DateTime.Now;
+    var nextId = Model.TodayAppointments
+        .Where(a => a.AppointmentEnd >= now
+                    && a.Status != AppointmentStatus.Cancelled
+                    && a.Status != AppointmentStatus.NoShow
+                    && a.Status != AppointmentStatus.Completed)
+        .OrderBy(a => a.AppointmentDateTime)
+        .Select(a => (int?)a.Id)
+        .FirstOrDefault();
+}
+
+<div class="dash-head">
+    <div>
+        <h1>جدول اليوم</h1>
+        <p>@DateTime.Today.ArabicDate()</p>
+    </div>
+    <a asp-controller="Appointments" asp-action="Calendar" class="btn btn-outline-primary"><i class="bi bi-calendar3 ms-1"></i>فتح التقويم</a>
+</div>
+
+<div class="stat-strip">
+    <div>
+        <div class="stat-label">مواعيد اليوم</div>
+        <div class="stat-value">@Model.TodayAppointmentsCount</div>
+    </div>
+    <div>
+        <div class="stat-label">المرضى النشطون</div>
+        <div class="stat-value">@Model.TotalPatients</div>
+    </div>
+    <div>
+        <div class="stat-label">الأطباء</div>
+        <div class="stat-value">@Model.TotalDoctors</div>
+    </div>
+    <div>
+        <div class="stat-label">فواتير بانتظار السداد</div>
+        <div class="stat-value">@Model.UnpaidInvoicesCount</div>
+    </div>
+</div>
+
+<div class="dash-grid">
+    <section class="schedule" aria-label="مواعيد اليوم">
+        <div class="schedule-head">
+            <h2>المواعيد</h2>
+            <a asp-controller="Appointments" asp-action="Index" class="small">عرض كل مواعيد اليوم</a>
+        </div>
+
+        @if (Model.TodayAppointments.Any())
+        {
+            <ol class="timeline">
+                @foreach (var a in Model.TodayAppointments)
+                {
+                    var cls = a.Status == AppointmentStatus.Completed ? "is-done"
+                            : a.Status == AppointmentStatus.Cancelled || a.Status == AppointmentStatus.NoShow ? "is-cancelled"
+                            : a.Id == nextId ? "is-next" : "";
+                    <li class="slot @cls">
+                        <time datetime="@a.AppointmentDateTime.ToString("s")">@a.AppointmentDateTime.ClockTime()<small>@a.AppointmentDateTime.Period()</small></time>
+                        <span class="dot" aria-hidden="true"></span>
+                        <div class="slot-body">
+                            <a asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id"><strong>@a.Patient?.FullName</strong></a>
+                            <span>
+                                @(a.Doctor != null ? "مع " + a.Doctor.FullName : "")
+                                @if (!string.IsNullOrWhiteSpace(a.Reason)) { <text> - @a.Reason</text> }
+                            </span>
+                        </div>
+                        <div class="slot-meta">
+                            @if (a.Id == nextId) { <span class="slot-next-tag">الموعد القادم</span> }
+                            <span class="badge badge-status-@a.Status">@a.Status.GetDisplayName()</span>
+                        </div>
+                    </li>
+                }
+            </ol>
+        }
+        else
+        {
+            <div class="empty">
+                <i class="bi bi-calendar-check"></i>
+                <strong>لا توجد مواعيد اليوم</strong>
+                @if (canBook)
+                {
+                    <a asp-controller="Appointments" asp-action="Create">احجز أول موعد</a>
+                }
+            </div>
+        }
+    </section>
+
+    <div class="side-stack">
+        @if (canSeeMoney)
+        {
+            <div class="money">
+                <div class="stat-label">إيرادات هذا الشهر</div>
+                <div class="amount num">@Model.MonthRevenue.ToString("N2") <small>ر.س</small></div>
+            </div>
+            <div class="money @(Model.OutstandingBalance > 0 ? "is-due" : "")">
+                <div class="stat-label">مبالغ مستحقة على المرضى</div>
+                <div class="amount num">@Model.OutstandingBalance.ToString("N2") <small>ر.س</small></div>
+            </div>
+        }
+
+        @if (canBook)
+        {
+            <nav class="quick" aria-label="إجراءات سريعة">
+                <a asp-controller="Appointments" asp-action="Create"><i class="bi bi-calendar-plus"></i>حجز موعد</a>
+                <a asp-controller="Patients" asp-action="Create"><i class="bi bi-person-plus"></i>تسجيل مريض جديد</a>
+                <a asp-controller="Invoices" asp-action="Create"><i class="bi bi-receipt"></i>إصدار فاتورة</a>
+            </nav>
+        }
+    </div>
+</div>

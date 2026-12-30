@@ -1,0 +1,82 @@
+@model List<AuditLog>
+@{
+    ViewData["Title"] = "سجل التدقيق";
+    var entityTypes = ViewData["EntityTypes"] as List<string> ?? new List<string>();
+    var actions = ViewData["Actions"] as List<string> ?? new List<string>();
+    var page = (int)ViewData["Page"]!;
+    var totalPages = (int)ViewData["TotalPages"]!;
+}
+
+<h2 class="mb-4">سجل التدقيق</h2>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="entityType" class="form-select">
+            <option value="">كل الأنواع</option>
+            @foreach (var e in entityTypes)
+            {
+                <option value="@e" selected="@(e == (string?)ViewData["SelectedEntityType"])">@e</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <select name="action" class="form-select">
+            <option value="">كل الإجراءات</option>
+            @foreach (var a in actions)
+            {
+                <option value="@a" selected="@(a == (string?)ViewData["SelectedAction"])">@a</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">تصفية</button>
+    </div>
+</form>
+
+<table class="table table-sm table-hover">
+    <thead>
+        <tr>
+            <th>التاريخ والوقت</th>
+            <th>المستخدم</th>
+            <th>الإجراء</th>
+            <th>النوع</th>
+            <th>المعرّف</th>
+            <th>التفاصيل</th>
+            <th>IP</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var log in Model)
+        {
+            <tr>
+                <td>@log.Timestamp.ToString("yyyy/MM/dd hh:mm:ss tt")</td>
+                <td>@log.UserName</td>
+                <td><span class="badge bg-secondary">@log.Action</span></td>
+                <td>@log.EntityType</td>
+                <td>@log.EntityId</td>
+                <td>@log.Details</td>
+                <td class="text-muted small">@log.IpAddress</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="empty"><i class="bi bi-clock-history"></i><strong>لا توجد سجلات مطابقة</strong>غيّر التصفية لعرض سجلات أخرى.</div>
+}
+
+@if (totalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i"
+                       asp-route-entityType="@ViewData["SelectedEntityType"]" asp-route-action="@ViewData["SelectedAction"]">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

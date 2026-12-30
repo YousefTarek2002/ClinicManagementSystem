@@ -1,0 +1,60 @@
+@model List<Employee>
+@{
+    ViewData["Title"] = "الأطباء والموظفون";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>الأطباء والموظفون</h2>
+    <a asp-action="Create" class="btn btn-primary">+ إضافة موظف</a>
+</div>
+
+<div class="mb-3">
+    <div class="btn-group">
+        <a asp-action="Index" class="btn btn-outline-secondary @(ViewData["RoleFilter"] == null ? "active" : "")">الكل</a>
+        @foreach (EmployeeRole role in Enum.GetValues(typeof(EmployeeRole)))
+        {
+            <a asp-action="Index" asp-route-role="@role" class="btn btn-outline-secondary @((EmployeeRole?)ViewData["RoleFilter"] == role ? "active" : "")">@role.GetDisplayName()</a>
+        }
+    </div>
+</div>
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>الاسم</th>
+            <th>الوظيفة</th>
+            <th>التخصص</th>
+            <th>الهاتف</th>
+            <th>الحالة</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td>@e.FullName</td>
+                <td>@e.Role.GetDisplayName()</td>
+                <td>@(e.Specialization ?? "-")</td>
+                <td>@e.PhoneNumber</td>
+                <td>
+                    @if (e.IsActive)
+                    {
+                        <span class="badge bg-success">نشط</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">غير نشط</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@e.Id" class="btn btn-sm btn-outline-secondary">التفاصيل</a>
+                    <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary">تعديل</a>
+                    <form asp-action="ToggleActive" asp-route-id="@e.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">@(e.IsActive ? "تعطيل" : "تفعيل")</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

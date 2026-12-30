@@ -1,0 +1,110 @@
+@model Patient
+@{
+    ViewData["Title"] = "تفاصيل المريض";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@Model.FullName <small class="text-muted">(@Model.MedicalRecordNumber)</small></h2>
+    @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
+    {
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">تعديل</a>
+    }
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">البيانات الأساسية</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">العمر</dt><dd class="col-sm-8">@Model.Age</dd>
+                    <dt class="col-sm-4">الجنس</dt><dd class="col-sm-8">@Model.Gender.GetDisplayName()</dd>
+                    <dt class="col-sm-4">تاريخ الميلاد</dt><dd class="col-sm-8">@Model.DateOfBirth.ToString("yyyy/MM/dd")</dd>
+                    <dt class="col-sm-4">الهاتف</dt><dd class="col-sm-8">@Model.PhoneNumber</dd>
+                    <dt class="col-sm-4">البريد الإلكتروني</dt><dd class="col-sm-8">@Model.Email</dd>
+                    <dt class="col-sm-4">العنوان</dt><dd class="col-sm-8">@Model.Address</dd>
+                    <dt class="col-sm-4">فصيلة الدم</dt><dd class="col-sm-8">@Model.BloodType</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">التاريخ المرضي والطوارئ</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">جهة اتصال الطوارئ</dt><dd class="col-sm-7">@Model.EmergencyContactName @Model.EmergencyContactPhone</dd>
+                    <dt class="col-sm-5">الحساسية</dt><dd class="col-sm-7">@(Model.Allergies ?? "-")</dd>
+                    <dt class="col-sm-5">ملاحظات طبية</dt><dd class="col-sm-7">@(Model.MedicalHistory ?? "-")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>المواعيد</span>
+        @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
+        {
+            <a asp-controller="Appointments" asp-action="Create" class="btn btn-sm btn-primary">+ موعد جديد</a>
+        }
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Appointments.Any())
+        {
+            <table class="table mb-0">
+                <thead><tr><th>التاريخ</th><th>الطبيب</th><th>الحالة</th></tr></thead>
+                <tbody>
+                @foreach (var a in Model.Appointments.OrderByDescending(a => a.AppointmentDateTime))
+                {
+                    <tr>
+                        <td>@a.AppointmentDateTime.ToString("yyyy/MM/dd hh:mm tt")</td>
+                        <td>@a.Doctor?.FullName</td>
+                        <td><span class="badge badge-status-@a.Status">@a.Status.GetDisplayName()</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="text-muted p-3 mb-0">لا توجد مواعيد سابقة</p>
+        }
+    </div>
+</div>
+
+@if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
+{
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>الفواتير</span>
+            <a asp-controller="Invoices" asp-action="Create" asp-route-patientId="@Model.Id" class="btn btn-sm btn-primary">+ فاتورة جديدة</a>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Invoices.Any())
+            {
+                <table class="table mb-0">
+                    <thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>الإجمالي</th><th>المتبقي</th><th>الحالة</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var i in Model.Invoices.OrderByDescending(i => i.InvoiceDate))
+                    {
+                        <tr>
+                            <td>@i.InvoiceNumber</td>
+                            <td>@i.InvoiceDate.ToString("yyyy/MM/dd")</td>
+                            <td>@i.TotalAmount.ToString("N2")</td>
+                            <td>@i.Balance.ToString("N2")</td>
+                            <td>@i.Status.GetDisplayName()</td>
+                            <td><a asp-controller="Invoices" asp-action="Details" asp-route-id="@i.Id" class="btn btn-sm btn-outline-secondary">عرض</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted p-3 mb-0">لا توجد فواتير</p>
+            }
+        </div>
+    </div>
+}

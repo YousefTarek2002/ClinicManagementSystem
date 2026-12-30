@@ -1,0 +1,56 @@
+@model List<Invoice>
+@{
+    ViewData["Title"] = "الفواتير";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>الفواتير</h2>
+</div>
+
+<div class="mb-3">
+    <div class="btn-group">
+        <a asp-action="Index" class="btn btn-outline-secondary @(ViewData["StatusFilter"] == null ? "active" : "")">الكل</a>
+        @foreach (InvoiceStatus s in Enum.GetValues(typeof(InvoiceStatus)))
+        {
+            <a asp-action="Index" asp-route-status="@s" class="btn btn-outline-secondary @((InvoiceStatus?)ViewData["StatusFilter"] == s ? "active" : "")">@s.GetDisplayName()</a>
+        }
+    </div>
+</div>
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>رقم الفاتورة</th>
+            <th>المريض</th>
+            <th>التاريخ</th>
+            <th>الإجمالي</th>
+            <th>المدفوع</th>
+            <th>المتبقي</th>
+            <th>الحالة</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var i in Model)
+        {
+            <tr>
+                <td>@i.InvoiceNumber</td>
+                <td>@i.Patient?.FullName</td>
+                <td>@i.InvoiceDate.ToString("yyyy/MM/dd")</td>
+                <td>@i.TotalAmount.ToString("N2")</td>
+                <td>@i.TotalPaid.ToString("N2")</td>
+                <td>@i.Balance.ToString("N2")</td>
+                <td>@i.Status.GetDisplayName()</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@i.Id" class="btn btn-sm btn-outline-secondary">التفاصيل</a>
+                    <a asp-action="Pdf" asp-route-id="@i.Id" class="btn btn-sm btn-outline-dark" target="_blank">PDF</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="empty"><i class="bi bi-receipt"></i><strong>لا توجد فواتير</strong>ستظهر هنا الفواتير بعد إصدارها.</div>
+}

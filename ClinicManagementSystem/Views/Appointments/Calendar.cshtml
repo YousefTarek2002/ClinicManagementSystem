@@ -1,0 +1,95 @@
+@{
+    ViewData["Title"] = "تقويم المواعيد";
+    var doctors = ViewBag.Doctors as List<Employee> ?? new List<Employee>();
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>تقويم المواعيد</h2>
+    <div>
+        <a asp-action="Index" class="btn btn-outline-secondary">عرض القائمة اليومية</a>
+        @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
+        {
+            <a asp-action="Create" class="btn btn-primary">+ حجز موعد</a>
+        }
+    </div>
+</div>
+
+@if (!User.IsInRole("Doctor") || User.IsInRole("Admin"))
+{
+    <div class="row g-2 mb-3">
+        <div class="col-auto">
+            <select id="doctorFilter" class="form-select">
+                <option value="">كل الأطباء</option>
+                @foreach (var d in doctors)
+                {
+                    <option value="@d.Id">@d.FullName</option>
+                }
+            </select>
+        </div>
+    </div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <div id="calendar"></div>
+    </div>
+</div>
+
+<div class="mt-3 d-flex gap-3 flex-wrap">
+    <span><span class="badge" style="background:#6c757d">&nbsp;</span> مجدول</span>
+    <span><span class="badge" style="background:#0d6efd">&nbsp;</span> مؤكد</span>
+    <span><span class="badge" style="background:#fd7e14">&nbsp;</span> جارٍ</span>
+    <span><span class="badge" style="background:#198754">&nbsp;</span> مكتمل</span>
+    <span><span class="badge" style="background:#dc3545">&nbsp;</span> ملغى</span>
+    <span><span class="badge" style="background:#343a40">&nbsp;</span> لم يحضر</span>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var calendarEl = document.getElementById('calendar');
+            var doctorFilter = document.getElementById('doctorFilter');
+
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                locale: 'ar',
+                direction: 'rtl',
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    start: 'prev,next today',
+                    center: 'title',
+                    end: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                height: 'auto',
+                events: function (info, successCallback, failureCallback) {
+                    var doctorId = doctorFilter ? doctorFilter.value : '';
+                    var url = '@Url.Action("CalendarEvents")'
+                        + '?start=' + encodeURIComponent(info.startStr)
+                        + '&end=' + encodeURIComponent(info.endStr)
+                        + (doctorId ? '&doctorId=' + doctorId : '');
+
+                    fetch(url)
+                        .then(function (res) { return res.json(); })
+                        .then(successCallback)
+                        .catch(failureCallback);
+                },
+                eventClick: function (info) {
+                    if (info.event.url) {
+                        info.jsEvent.preventDefault();
+                        window.location.href = info.event.url;
+                    }
+                }
+            });
+
+            calendar.render();
+
+            if (doctorFilter) {
+                doctorFilter.addEventListener('change', function () {
+                    calendar.refetchEvents();
+                });
+            }
+        });
+    </script>
+}

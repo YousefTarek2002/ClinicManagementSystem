@@ -1,0 +1,62 @@
+@model List<Patient>
+@{
+    ViewData["Title"] = "المرضى";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>المرضى</h2>
+    @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ مريض جديد</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="text" name="search" value="@ViewData["Search"]" class="form-control" placeholder="بحث بالاسم، رقم الملف أو الهاتف" style="min-width:300px;" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">بحث</button>
+    </div>
+</form>
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>رقم الملف</th>
+            <th>الاسم</th>
+            <th>العمر</th>
+            <th>الجنس</th>
+            <th>الهاتف</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.MedicalRecordNumber</td>
+                <td>@p.FullName</td>
+                <td>@p.Age</td>
+                <td>@p.Gender.GetDisplayName()</td>
+                <td>@p.PhoneNumber</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">التفاصيل</a>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">تعديل</a>
+                    }
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-outline-danger">أرشفة</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="empty"><i class="bi bi-search"></i><strong>لا توجد نتائج</strong>جرّب الاسم أو رقم الملف أو الهاتف بصيغة أخرى.</div>
+}

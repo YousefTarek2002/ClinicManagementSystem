@@ -1,0 +1,21 @@
+@model Patient
+@{
+    ViewData["Title"] = "أرشفة مريض";
+}
+
+<h2 class="mb-4 text-danger">تأكيد أرشفة ملف المريض</h2>
+
+<div class="alert alert-warning">
+    سيتم إخفاء هذا المريض من القوائم النشطة مع الاحتفاظ بسجله الطبي والفواتير لأغراض التوثيق.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">رقم الملف</dt><dd class="col-sm-9">@Model.MedicalRecordNumber</dd>
+    <dt class="col-sm-3">الاسم</dt><dd class="col-sm-9">@Model.FullName</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">تأكيد الأرشفة</button>
+    <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
+</form>
