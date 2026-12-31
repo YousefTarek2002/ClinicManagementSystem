@@ -155,18 +155,42 @@ namespace ClinicManagementSystem.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddPayment(AddPaymentViewModel model)
         {
+            if (!Enum.IsDefined(typeof(PaymentMethod), model.Method))
+                ModelState.AddModelError(nameof(model.Method), "طريقة الدفع غير صحيحة");
+
+            await using var transaction = await _context.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable);
+
+            // Serialize payment operations for the same invoice to prevent two
+            // concurrent requests from both spending the same outstanding balance.
+            var lockedInvoiceId = await _context.Invoices
+                .FromSqlInterpolated($@"SELECT * FROM [Invoices] WITH (UPDLOCK, HOLDLOCK)
+                                        WHERE [Id] = {model.InvoiceId}")
+                .Select(i => i.Id)
+                .SingleOrDefaultAsync();
+
+            if (lockedInvoiceId == 0) return NotFound();
+
             var invoice = await _context.Invoices
-                .Include(i => i.Items).Include(i => i.Payments)
+                .Include(i => i.Items)
+                .Include(i => i.Payments)
                 .FirstOrDefaultAsync(i => i.Id == model.InvoiceId);
+
             if (invoice == null) return NotFound();
 
-            if (model.Amount > invoice.Balance)
+            if (invoice.Status == InvoiceStatus.Paid || invoice.Status == InvoiceStatus.Cancelled)
             {
-                ModelState.AddModelError(nameof(model.Amount), "المبلغ أكبر من المتبقي على الفاتورة");
+                await transaction.RollbackAsync();
+                TempData["Error"] = "لا يمكن إضافة دفعة لفاتورة مدفوعة بالكامل أو ملغاة";
+                return RedirectToAction(nameof(Details), new { id = model.InvoiceId });
             }
+
+            if (model.Amount > invoice.Balance)
+                ModelState.AddModelError(nameof(model.Amount), "المبلغ أكبر من المتبقي على الفاتورة");
 
             if (!ModelState.IsValid)
             {
+                await transaction.RollbackAsync();
                 ViewBag.Invoice = invoice;
                 return View(model);
             }
@@ -180,15 +204,13 @@ namespace ClinicManagementSystem.Controllers
                 Notes = model.Notes
             });
 
-            await _context.SaveChangesAsync();
-
-            // Recompute status from the authoritative totals.
             var paid = invoice.Payments.Sum(p => p.Amount);
             invoice.Status = paid <= 0
                 ? InvoiceStatus.Unpaid
                 : paid >= invoice.TotalAmount ? InvoiceStatus.Paid : InvoiceStatus.PartiallyPaid;
 
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
             await _auditService.LogAsync("Payment", "Invoice", invoice.Id.ToString(),
                 $"دفعة بمبلغ {model.Amount:N2} على الفاتورة {invoice.InvoiceNumber} ({model.Method.GetDisplayName()})");

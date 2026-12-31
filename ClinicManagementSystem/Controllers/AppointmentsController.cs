@@ -45,8 +45,11 @@ namespace ClinicManagementSystem.Controllers
                 query = query.Where(a => a.DoctorId == doctorId.Value);
             }
 
-            var day = date ?? DateTime.Today;
-            query = query.Where(a => a.AppointmentDateTime.Date == day.Date);
+            var day = (date ?? DateTime.Today).Date;
+            var nextDay = day.AddDays(1);
+            query = query.Where(a =>
+                a.AppointmentDateTime >= day &&
+                a.AppointmentDateTime < nextDay);
 
             ViewData["SelectedDate"] = day;
             ViewData["DoctorId"] = doctorId;
@@ -80,7 +83,7 @@ namespace ClinicManagementSystem.Controllers
             var query = _context.Appointments
                 .Include(a => a.Patient)
                 .Include(a => a.Doctor)
-                .Where(a => a.AppointmentDateTime >= start && a.AppointmentDateTime <= end)
+                .Where(a => a.AppointmentDateTime >= start && a.AppointmentDateTime < end)
                 .AsQueryable();
 
             if (User.IsInRole("Doctor") && !User.IsInRole("Admin"))
@@ -148,6 +151,10 @@ namespace ClinicManagementSystem.Controllers
         {
             ModelState.Remove(nameof(Appointment.Patient));
             ModelState.Remove(nameof(Appointment.Doctor));
+
+            await ValidateAppointmentReferencesAsync(appointment);
+
+            await ValidateAppointmentReferencesAsync(appointment);
 
             if (await HasConflictAsync(appointment))
             {
@@ -223,12 +230,32 @@ namespace ClinicManagementSystem.Controllers
 
         // Doctors update status/notes on their own appointments; reception can also cancel/no-show.
         [HttpPost]
+        [Authorize(Roles = "Admin,Receptionist,Doctor")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateStatus(int id, AppointmentStatus status, string? doctorNotes)
         {
+            if (!Enum.IsDefined(typeof(AppointmentStatus), status))
+                return BadRequest();
+
+            if (doctorNotes?.Length > 2000)
+            {
+                ModelState.AddModelError(nameof(doctorNotes), "ملاحظات الطبيب يجب ألا تتجاوز 2000 حرف");
+                return BadRequest(ModelState);
+            }
+
             var appointment = await _context.Appointments.FindAsync(id);
             if (appointment == null) return NotFound();
             if (!await CanAccessAppointment(appointment)) return Forbid();
+
+            // Doctors may update the clinical progress of their own appointments,
+            // while cancellation and no-show actions remain with administration/reception.
+            if (User.IsInRole("Doctor") &&
+                !User.IsInRole("Admin") &&
+                !User.IsInRole("Receptionist") &&
+                status is AppointmentStatus.Cancelled or AppointmentStatus.NoShow)
+            {
+                return Forbid();
+            }
 
             appointment.Status = status;
             if (!string.IsNullOrWhiteSpace(doctorNotes)) appointment.DoctorNotes = doctorNotes;
@@ -270,6 +297,23 @@ namespace ClinicManagementSystem.Controllers
                 TempData["Success"] = "تم إلغاء الموعد";
             }
             return RedirectToAction(nameof(Index));
+        }
+
+        private async Task ValidateAppointmentReferencesAsync(Appointment appointment)
+        {
+            var patientIsActive = await _context.Patients
+                .AnyAsync(p => p.Id == appointment.PatientId && p.IsActive);
+
+            if (!patientIsActive)
+                ModelState.AddModelError(nameof(Appointment.PatientId), "المريض غير موجود أو ملفه غير نشط");
+
+            var doctorIsActive = await _context.Employees
+                .AnyAsync(e => e.Id == appointment.DoctorId &&
+                               e.Role == EmployeeRole.Doctor &&
+                               e.IsActive);
+
+            if (!doctorIsActive)
+                ModelState.AddModelError(nameof(Appointment.DoctorId), "الطبيب غير موجود أو غير نشط");
         }
 
         private async Task<bool> HasConflictAsync(Appointment appointment)
