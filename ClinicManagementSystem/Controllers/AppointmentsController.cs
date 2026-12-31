@@ -152,6 +152,10 @@ namespace ClinicManagementSystem.Controllers
             ModelState.Remove(nameof(Appointment.Patient));
             ModelState.Remove(nameof(Appointment.Doctor));
 
+            await ValidateAppointmentReferencesAsync(appointment);
+
+            await ValidateAppointmentReferencesAsync(appointment);
+
             if (await HasConflictAsync(appointment))
             {
                 ModelState.AddModelError(string.Empty, "يوجد تعارض مع موعد آخر لنفس الطبيب في هذا التوقيت");
@@ -293,6 +297,23 @@ namespace ClinicManagementSystem.Controllers
                 TempData["Success"] = "تم إلغاء الموعد";
             }
             return RedirectToAction(nameof(Index));
+        }
+
+        private async Task ValidateAppointmentReferencesAsync(Appointment appointment)
+        {
+            var patientIsActive = await _context.Patients
+                .AnyAsync(p => p.Id == appointment.PatientId && p.IsActive);
+
+            if (!patientIsActive)
+                ModelState.AddModelError(nameof(Appointment.PatientId), "المريض غير موجود أو ملفه غير نشط");
+
+            var doctorIsActive = await _context.Employees
+                .AnyAsync(e => e.Id == appointment.DoctorId &&
+                               e.Role == EmployeeRole.Doctor &&
+                               e.IsActive);
+
+            if (!doctorIsActive)
+                ModelState.AddModelError(nameof(Appointment.DoctorId), "الطبيب غير موجود أو غير نشط");
         }
 
         private async Task<bool> HasConflictAsync(Appointment appointment)
