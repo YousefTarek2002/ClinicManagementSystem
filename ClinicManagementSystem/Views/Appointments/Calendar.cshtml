@@ -8,10 +8,10 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>تقويم المواعيد</h2>
     <div>
-        <a asp-action="Index" class="btn btn-outline-secondary">عرض القائمة اليومية</a>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-list-ul ms-1"></i>عرض القائمة اليومية</a>
         @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
         {
-            <a asp-action="Create" class="btn btn-primary">+ حجز موعد</a>
+            <a asp-action="Create" class="btn btn-primary"><i class="bi bi-calendar-plus ms-1"></i>حجز موعد</a>
         }
     </div>
 </div>
@@ -38,12 +38,12 @@
 </div>
 
 <div class="mt-3 d-flex gap-3 flex-wrap">
-    <span><span class="badge" style="background:#6c757d">&nbsp;</span> مجدول</span>
-    <span><span class="badge" style="background:#0d6efd">&nbsp;</span> مؤكد</span>
-    <span><span class="badge" style="background:#fd7e14">&nbsp;</span> جارٍ</span>
-    <span><span class="badge" style="background:#198754">&nbsp;</span> مكتمل</span>
-    <span><span class="badge" style="background:#dc3545">&nbsp;</span> ملغى</span>
-    <span><span class="badge" style="background:#343a40">&nbsp;</span> لم يحضر</span>
+    <span class="badge-status-Scheduled">مجدول</span>
+    <span class="badge-status-Confirmed">مؤكد</span>
+    <span class="badge-status-InProgress">جارٍ</span>
+    <span class="badge-status-Completed">مكتمل</span>
+    <span class="badge-status-Cancelled">ملغى</span>
+    <span class="badge-status-NoShow">لم يحضر</span>
 </div>
 
 @section Scripts {

@@ -3,16 +3,21 @@
     ViewData["Title"] = "إلغاء الموعد";
 }
 
-<h2 class="mb-4 text-danger">تأكيد إلغاء الموعد</h2>
+<a asp-action="Details" asp-route-id="@Model.Id" class="back-link"><i class="bi bi-arrow-right"></i>العودة إلى تفاصيل الموعد</a>
+<h2 class="mb-4 text-danger"><i class="bi bi-exclamation-triangle ms-2"></i>تأكيد إلغاء الموعد</h2>
 
+<div class="card form-panel" style="max-width:600px;">
+<div class="card-body">
 <dl class="row">
-    <dt class="col-sm-3">المريض</dt><dd class="col-sm-9">@Model.Patient?.FullName</dd>
-    <dt class="col-sm-3">الطبيب</dt><dd class="col-sm-9">@Model.Doctor?.FullName</dd>
-    <dt class="col-sm-3">التاريخ والوقت</dt><dd class="col-sm-9">@Model.AppointmentDateTime.ToString("yyyy/MM/dd hh:mm tt")</dd>
+    <dt class="col-sm-4">المريض</dt><dd class="col-sm-8">@Model.Patient?.FullName</dd>
+    <dt class="col-sm-4">الطبيب</dt><dd class="col-sm-8">@Model.Doctor?.FullName</dd>
+    <dt class="col-sm-4">التاريخ والوقت</dt><dd class="col-sm-8">@Model.AppointmentDateTime.ToString("yyyy/MM/dd hh:mm tt")</dd>
 </dl>
 
 <form asp-action="Delete" method="post">
     <input type="hidden" asp-for="Id" />
-    <button type="submit" class="btn btn-danger">تأكيد الإلغاء</button>
+    <button type="submit" class="btn btn-danger"><i class="bi bi-x-circle ms-1"></i>تأكيد الإلغاء</button>
     <a asp-action="Index" class="btn btn-secondary">تراجع</a>
 </form>
+</div>
+</div>

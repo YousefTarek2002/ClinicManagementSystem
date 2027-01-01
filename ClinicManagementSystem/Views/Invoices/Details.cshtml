@@ -6,16 +6,16 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>فاتورة رقم @Model.InvoiceNumber</h2>
     <div>
-        <a asp-action="Pdf" asp-route-id="@Model.Id" class="btn btn-outline-secondary" target="_blank">🖨️ طباعة / تنزيل PDF</a>
+        <a asp-action="Pdf" asp-route-id="@Model.Id" class="btn btn-outline-secondary" target="_blank"><i class="bi bi-printer ms-1"></i>طباعة / تنزيل PDF</a>
         @if (Model.Status != InvoiceStatus.Paid && Model.Status != InvoiceStatus.Cancelled)
         {
-            <a asp-action="AddPayment" asp-route-id="@Model.Id" class="btn btn-success">تسجيل دفعة</a>
+            <a asp-action="AddPayment" asp-route-id="@Model.Id" class="btn btn-success"><i class="bi bi-cash-coin ms-1"></i>تسجيل دفعة</a>
         }
         @if (User.IsInRole("Admin") && Model.Status != InvoiceStatus.Cancelled)
         {
             <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline"
                   onsubmit="return confirm('هل أنت متأكد من إلغاء هذه الفاتورة؟');">
-                <button type="submit" class="btn btn-outline-danger">إلغاء الفاتورة</button>
+                <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle ms-1"></i>إلغاء الفاتورة</button>
             </form>
         }
     </div>
@@ -26,7 +26,7 @@
         <dl class="row mb-0">
             <dt class="col-sm-4">المريض</dt><dd class="col-sm-8">@Model.Patient?.FullName</dd>
             <dt class="col-sm-4">التاريخ</dt><dd class="col-sm-8">@Model.InvoiceDate.ToString("yyyy/MM/dd")</dd>
-            <dt class="col-sm-4">الحالة</dt><dd class="col-sm-8">@Model.Status.GetDisplayName()</dd>
+            <dt class="col-sm-4">الحالة</dt><dd class="col-sm-8"><span class="badge badge-status-@Model.Status">@Model.Status.GetDisplayName()</span></dd>
             @if (Model.Appointment != null)
             {
                 <dt class="col-sm-4">الموعد المرتبط</dt>

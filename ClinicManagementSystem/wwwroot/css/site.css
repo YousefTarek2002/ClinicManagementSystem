@@ -303,6 +303,10 @@ form .card-body, main > form { max-width: 960px; }
 .badge-status-Cancelled  { background: var(--danger-bg);  color: var(--danger); }
 .badge-status-NoShow     { background: #e4e7ec;           color: #344054; }
 
+.badge-status-Unpaid        { background: var(--danger-bg); color: var(--danger); }
+.badge-status-PartiallyPaid { background: var(--warn-bg);   color: var(--warn); }
+.badge-status-Paid          { background: var(--ok-bg);     color: var(--ok); }
+
 /* ---------- Alerts, pagination ---------- */
 .alert { border-radius: var(--radius-sm); border: 1px solid transparent; font-size: .93rem; }
 .alert-success { background: var(--ok-bg); color: var(--ok); border-color: #c4e5d4; }
@@ -457,6 +461,37 @@ dl.row dd { margin-bottom: .6rem; }
 .fc .fc-toolbar-title { font-size: 1.15rem; font-weight: 700; }
 .fc .fc-button { border-radius: var(--radius-sm); font-weight: 500; }
 .fc .fc-event { border-radius: 6px; padding: 1px 4px; font-size: .8rem; }
+
+/* ---------- List page headers & action clusters ---------- */
+.d-flex.justify-content-between.align-items-center.mb-3 > div,
+.card-header.d-flex.justify-content-between.align-items-center > div {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+.d-flex.justify-content-between.align-items-center.mb-3 h2 { margin: 0; }
+
+.table td form { display: inline-block; }
+.table td > a.btn:not(:last-child),
+.table td > button.btn:not(:last-child),
+.table td > form:not(:last-child) { margin-inline-end: .4rem; }
+
+/* ---------- Create / edit forms as cards ---------- */
+.form-panel { max-width: 960px; }
+.form-panel .card-body { padding: 1.5rem; }
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: var(--muted);
+  font-size: .88rem;
+  font-weight: 500;
+  margin-bottom: .75rem;
+}
+.back-link:hover { color: var(--primary-600); text-decoration: none; }
+.back-link i { font-size: 1rem; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

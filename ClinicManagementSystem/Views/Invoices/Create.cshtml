@@ -4,8 +4,11 @@
     var patients = ViewBag.Patients as List<Patient> ?? new List<Patient>();
 }
 
+<a asp-action="Index" class="back-link"><i class="bi bi-arrow-right"></i>العودة إلى الفواتير</a>
 <h2 class="mb-4">إصدار فاتورة جديدة</h2>
 
+<div class="card form-panel">
+<div class="card-body">
 <form asp-action="Create" method="post" id="invoiceForm">
     <input type="hidden" asp-for="AppointmentId" />
     <div asp-validation-summary="All" class="text-danger mb-3"></div>
@@ -44,7 +47,7 @@
             }
         </tbody>
     </table>
-    <button type="button" class="btn btn-sm btn-outline-primary mb-3" id="addRow">+ إضافة بند</button>
+    <button type="button" class="btn btn-sm btn-outline-primary mb-3" id="addRow"><i class="bi bi-plus-lg ms-1"></i>إضافة بند</button>
 
     <div class="mb-3">
         <label asp-for="Notes" class="form-label"></label>
@@ -54,6 +57,8 @@
     <button type="submit" class="btn btn-primary">حفظ الفاتورة</button>
     <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
 </form>
+</div>
+</div>
 
 @section Scripts {
     <script>

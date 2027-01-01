@@ -6,12 +6,12 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>المواعيد</h2>
+    <h2>المواعيد <small class="text-muted">(@Model.Count)</small></h2>
     <div>
-        <a asp-action="Calendar" class="btn btn-outline-primary">عرض التقويم</a>
+        <a asp-action="Calendar" class="btn btn-outline-primary"><i class="bi bi-calendar3 ms-1"></i>عرض التقويم</a>
         @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
         {
-            <a asp-action="Create" class="btn btn-primary">+ حجز موعد</a>
+            <a asp-action="Create" class="btn btn-primary"><i class="bi bi-calendar-plus ms-1"></i>حجز موعد</a>
         }
     </div>
 </div>
@@ -60,10 +60,10 @@
                 <td>@a.Reason</td>
                 <td><span class="badge badge-status-@a.Status">@a.Status.GetDisplayName()</span></td>
                 <td>
-                    <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">التفاصيل</a>
+                    <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary" title="التفاصيل"><i class="bi bi-eye"></i></a>
                     @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
                     {
-                        <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">تعديل</a>
+                        <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary" title="تعديل"><i class="bi bi-pencil"></i></a>
                     }
                 </td>
             </tr>

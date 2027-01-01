@@ -3,19 +3,24 @@
     ViewData["Title"] = "أرشفة مريض";
 }
 
-<h2 class="mb-4 text-danger">تأكيد أرشفة ملف المريض</h2>
+<a asp-action="Details" asp-route-id="@Model.Id" class="back-link"><i class="bi bi-arrow-right"></i>العودة إلى ملف المريض</a>
+<h2 class="mb-4 text-danger"><i class="bi bi-exclamation-triangle ms-2"></i>تأكيد أرشفة ملف المريض</h2>
 
+<div class="card form-panel" style="max-width:600px;">
+<div class="card-body">
 <div class="alert alert-warning">
     سيتم إخفاء هذا المريض من القوائم النشطة مع الاحتفاظ بسجله الطبي والفواتير لأغراض التوثيق.
 </div>
 
 <dl class="row">
-    <dt class="col-sm-3">رقم الملف</dt><dd class="col-sm-9">@Model.MedicalRecordNumber</dd>
-    <dt class="col-sm-3">الاسم</dt><dd class="col-sm-9">@Model.FullName</dd>
+    <dt class="col-sm-4">رقم الملف</dt><dd class="col-sm-8">@Model.MedicalRecordNumber</dd>
+    <dt class="col-sm-4">الاسم</dt><dd class="col-sm-8">@Model.FullName</dd>
 </dl>
 
 <form asp-action="Delete" method="post">
     <input type="hidden" asp-for="Id" />
-    <button type="submit" class="btn btn-danger">تأكيد الأرشفة</button>
+    <button type="submit" class="btn btn-danger"><i class="bi bi-archive ms-1"></i>تأكيد الأرشفة</button>
     <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
 </form>
+</div>
+</div>

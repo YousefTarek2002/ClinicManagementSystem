@@ -4,9 +4,12 @@
     var invoice = ViewBag.Invoice as Invoice;
 }
 
+<a asp-action="Details" asp-route-id="@Model.InvoiceId" class="back-link"><i class="bi bi-arrow-right"></i>العودة إلى الفاتورة</a>
 <h2 class="mb-4">تسجيل دفعة - فاتورة @invoice?.InvoiceNumber</h2>
 
-<p>المتبقي على الفاتورة: <strong>@invoice?.Balance.ToString("N2")</strong></p>
+<div class="card form-panel">
+<div class="card-body">
+<p>المتبقي على الفاتورة: <strong class="text-danger">@invoice?.Balance.ToString("N2")</strong></p>
 
 <form asp-action="AddPayment" method="post">
     <input type="hidden" asp-for="InvoiceId" />
@@ -41,3 +44,5 @@
     <button type="submit" class="btn btn-primary">حفظ الدفعة</button>
     <a asp-action="Details" asp-route-id="@Model.InvoiceId" class="btn btn-secondary">إلغاء</a>
 </form>
+</div>
+</div>

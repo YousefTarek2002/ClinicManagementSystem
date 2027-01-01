@@ -4,10 +4,10 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>المرضى</h2>
+    <h2>المرضى <small class="text-muted">(@Model.Count)</small></h2>
     @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
     {
-        <a asp-action="Create" class="btn btn-primary">+ مريض جديد</a>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-person-plus ms-1"></i>مريض جديد</a>
     }
 </div>
 
@@ -41,14 +41,14 @@
                 <td>@p.Gender.GetDisplayName()</td>
                 <td>@p.PhoneNumber</td>
                 <td>
-                    <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">التفاصيل</a>
+                    <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary" title="التفاصيل"><i class="bi bi-eye"></i></a>
                     @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
                     {
-                        <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">تعديل</a>
+                        <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary" title="تعديل"><i class="bi bi-pencil"></i></a>
                     }
                     @if (User.IsInRole("Admin"))
                     {
-                        <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-outline-danger">أرشفة</a>
+                        <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-outline-danger" title="أرشفة"><i class="bi bi-archive"></i></a>
                     }
                 </td>
             </tr>
