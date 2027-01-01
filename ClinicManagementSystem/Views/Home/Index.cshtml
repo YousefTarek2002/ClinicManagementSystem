@@ -17,6 +17,7 @@
 
 <div class="dash-head">
     <div>
+        <span class="eyebrow"><i class="bi bi-stars"></i>لوحة التشغيل اليومي</span>
         <h1>جدول اليوم</h1>
         <p>@DateTime.Today.ArabicDate()</p>
     </div>
@@ -25,28 +26,40 @@
 
 <div class="stat-strip">
     <div>
-        <div class="stat-label">مواعيد اليوم</div>
-        <div class="stat-value">@Model.TodayAppointmentsCount</div>
+        <div class="stat-icon"><i class="bi bi-calendar2-week"></i></div>
+        <div>
+            <div class="stat-label">مواعيد اليوم</div>
+            <div class="stat-value">@Model.TodayAppointmentsCount</div>
+        </div>
     </div>
     <div>
-        <div class="stat-label">المرضى النشطون</div>
-        <div class="stat-value">@Model.TotalPatients</div>
+        <div class="stat-icon"><i class="bi bi-people"></i></div>
+        <div>
+            <div class="stat-label">المرضى النشطون</div>
+            <div class="stat-value">@Model.TotalPatients</div>
+        </div>
     </div>
     <div>
-        <div class="stat-label">الأطباء</div>
-        <div class="stat-value">@Model.TotalDoctors</div>
+        <div class="stat-icon"><i class="bi bi-person-badge"></i></div>
+        <div>
+            <div class="stat-label">الأطباء</div>
+            <div class="stat-value">@Model.TotalDoctors</div>
+        </div>
     </div>
     <div>
-        <div class="stat-label">فواتير بانتظار السداد</div>
-        <div class="stat-value">@Model.UnpaidInvoicesCount</div>
+        <div class="stat-icon"><i class="bi bi-exclamation-circle"></i></div>
+        <div>
+            <div class="stat-label">فواتير بانتظار السداد</div>
+            <div class="stat-value">@Model.UnpaidInvoicesCount</div>
+        </div>
     </div>
 </div>
 
 <div class="dash-grid">
     <section class="schedule" aria-label="مواعيد اليوم">
         <div class="schedule-head">
-            <h2>المواعيد</h2>
-            <a asp-controller="Appointments" asp-action="Index" class="small">عرض كل مواعيد اليوم</a>
+            <h2>المواعيد <span class="count">@Model.TodayAppointmentsCount</span></h2>
+            <a asp-controller="Appointments" asp-action="Index">عرض كل مواعيد اليوم<i class="bi bi-chevron-left"></i></a>
         </div>
 
         @if (Model.TodayAppointments.Any())
@@ -64,11 +77,17 @@
                             <a asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id"><strong>@a.Patient?.FullName</strong></a>
                             <span>
                                 @(a.Doctor != null ? "مع " + a.Doctor.FullName : "")
-                                @if (!string.IsNullOrWhiteSpace(a.Reason)) { <text> - @a.Reason</text> }
+                                @if (!string.IsNullOrWhiteSpace(a.Reason))
+                                {
+                                    <text> - @a.Reason</text>
+                                }
                             </span>
                         </div>
                         <div class="slot-meta">
-                            @if (a.Id == nextId) { <span class="slot-next-tag">الموعد القادم</span> }
+                            @if (a.Id == nextId)
+                            {
+                                <span class="slot-next-tag">الموعد القادم</span>
+                            }
                             <span class="badge badge-status-@a.Status">@a.Status.GetDisplayName()</span>
                         </div>
                     </li>
@@ -82,7 +101,7 @@
                 <strong>لا توجد مواعيد اليوم</strong>
                 @if (canBook)
                 {
-                    <a asp-controller="Appointments" asp-action="Create">احجز أول موعد</a>
+                    <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary btn-sm mt-2"><i class="bi bi-calendar-plus ms-1"></i>احجز أول موعد</a>
                 }
             </div>
         }
@@ -92,21 +111,28 @@
         @if (canSeeMoney)
         {
             <div class="money">
-                <div class="stat-label">إيرادات هذا الشهر</div>
-                <div class="amount num">@Model.MonthRevenue.ToString("N2") <small>ر.س</small></div>
+                <div class="money-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                <div>
+                    <div class="stat-label">إيرادات هذا الشهر</div>
+                    <div class="amount num">@Model.MonthRevenue.ToString("N2") <small>ر.س</small></div>
+                </div>
             </div>
             <div class="money @(Model.OutstandingBalance > 0 ? "is-due" : "")">
-                <div class="stat-label">مبالغ مستحقة على المرضى</div>
-                <div class="amount num">@Model.OutstandingBalance.ToString("N2") <small>ر.س</small></div>
+                <div class="money-icon"><i class="bi bi-hourglass-split"></i></div>
+                <div>
+                    <div class="stat-label">مبالغ مستحقة على المرضى</div>
+                    <div class="amount num">@Model.OutstandingBalance.ToString("N2") <small>ر.س</small></div>
+                </div>
             </div>
         }
 
         @if (canBook)
         {
             <nav class="quick" aria-label="إجراءات سريعة">
-                <a asp-controller="Appointments" asp-action="Create"><i class="bi bi-calendar-plus"></i>حجز موعد</a>
-                <a asp-controller="Patients" asp-action="Create"><i class="bi bi-person-plus"></i>تسجيل مريض جديد</a>
-                <a asp-controller="Invoices" asp-action="Create"><i class="bi bi-receipt"></i>إصدار فاتورة</a>
+                <div class="quick-title">إجراءات سريعة</div>
+                <a asp-controller="Appointments" asp-action="Create"><i class="bi bi-calendar-plus"></i>حجز موعد<i class="bi bi-chevron-left"></i></a>
+                <a asp-controller="Patients" asp-action="Create"><i class="bi bi-person-plus"></i>تسجيل مريض جديد<i class="bi bi-chevron-left"></i></a>
+                <a asp-controller="Invoices" asp-action="Create"><i class="bi bi-receipt"></i>إصدار فاتورة<i class="bi bi-chevron-left"></i></a>
             </nav>
         }
     </div>

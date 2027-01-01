@@ -8,8 +8,8 @@
     @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
     {
         <div>
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">تعديل</a>
-            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">إلغاء الموعد</a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary"><i class="bi bi-pencil ms-1"></i>تعديل</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger"><i class="bi bi-x-circle ms-1"></i>إلغاء الموعد</a>
         </div>
     }
 </div>
@@ -55,12 +55,12 @@
 @if ((User.IsInRole("Admin") || User.IsInRole("Receptionist")) && Model.Invoice == null)
 {
     <a asp-controller="Invoices" asp-action="Create" asp-route-patientId="@Model.PatientId" asp-route-appointmentId="@Model.Id" class="btn btn-success">
-        إصدار فاتورة لهذا الموعد
+        <i class="bi bi-receipt ms-1"></i>إصدار فاتورة لهذا الموعد
     </a>
 }
 else if (Model.Invoice != null)
 {
     <a asp-controller="Invoices" asp-action="Details" asp-route-id="@Model.Invoice.Id" class="btn btn-outline-success">
-        عرض الفاتورة @Model.Invoice.InvoiceNumber
+        <i class="bi bi-receipt ms-1"></i>عرض الفاتورة @Model.Invoice.InvoiceNumber
     </a>
 }

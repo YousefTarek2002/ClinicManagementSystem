@@ -4,8 +4,8 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>المستخدمون</h2>
-    <a asp-action="CreateUser" class="btn btn-primary">+ مستخدم جديد</a>
+    <h2>المستخدمون <small class="text-muted">(@Model.Count)</small></h2>
+    <a asp-action="CreateUser" class="btn btn-primary"><i class="bi bi-person-plus ms-1"></i>مستخدم جديد</a>
 </div>
 
 <table class="table table-hover">
