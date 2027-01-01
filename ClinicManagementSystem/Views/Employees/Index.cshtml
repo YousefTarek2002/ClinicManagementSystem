@@ -4,8 +4,8 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>الأطباء والموظفون</h2>
-    <a asp-action="Create" class="btn btn-primary">+ إضافة موظف</a>
+    <h2>الأطباء والموظفون <small class="text-muted">(@Model.Count)</small></h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-person-badge ms-1"></i>إضافة موظف</a>
 </div>
 
 <div class="mb-3">
@@ -48,10 +48,10 @@
                     }
                 </td>
                 <td>
-                    <a asp-action="Details" asp-route-id="@e.Id" class="btn btn-sm btn-outline-secondary">التفاصيل</a>
-                    <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary">تعديل</a>
+                    <a asp-action="Details" asp-route-id="@e.Id" class="btn btn-sm btn-outline-secondary" title="التفاصيل"><i class="bi bi-eye"></i></a>
+                    <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary" title="تعديل"><i class="bi bi-pencil"></i></a>
                     <form asp-action="ToggleActive" asp-route-id="@e.Id" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">@(e.IsActive ? "تعطيل" : "تفعيل")</button>
+                        <button type="submit" class="btn btn-sm @(e.IsActive ? "btn-outline-danger" : "btn-outline-success")">@(e.IsActive ? "تعطيل" : "تفعيل")</button>
                     </form>
                 </td>
             </tr>

@@ -3,8 +3,11 @@
     ViewData["Title"] = "مريض جديد";
 }
 
+<a asp-action="Index" class="back-link"><i class="bi bi-arrow-right"></i>العودة إلى المرضى</a>
 <h2 class="mb-4">تسجيل مريض جديد</h2>
 
+<div class="card form-panel">
+<div class="card-body">
 <form asp-action="Create" method="post">
     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
@@ -71,6 +74,8 @@
     <button type="submit" class="btn btn-primary">حفظ</button>
     <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
 </form>
+</div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

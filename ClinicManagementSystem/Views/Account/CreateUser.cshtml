@@ -4,9 +4,10 @@
     var employees = ViewBag.Employees as List<Employee> ?? new List<Employee>();
 }
 
+<a asp-action="Users" class="back-link"><i class="bi bi-arrow-right"></i>العودة إلى المستخدمين</a>
 <h2 class="mb-4">إنشاء مستخدم جديد</h2>
 
-<div class="card" style="max-width:600px;">
+<div class="card form-panel" style="max-width:600px;">
     <div class="card-body">
         <form asp-action="CreateUser" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>

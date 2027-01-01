@@ -5,7 +5,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>@Model.FullName <small class="text-muted">(@Model.Role.GetDisplayName())</small></h2>
-    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">تعديل</a>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary"><i class="bi bi-pencil ms-1"></i>تعديل</a>
 </div>
 
 <div class="card mb-4">
@@ -40,7 +40,7 @@
                     <tbody>
                     @foreach (var a in upcoming)
                     {
-                        <tr><td>@a.AppointmentDateTime.ToString("yyyy/MM/dd hh:mm tt")</td><td>@a.Status.GetDisplayName()</td></tr>
+                        <tr><td>@a.AppointmentDateTime.ToString("yyyy/MM/dd hh:mm tt")</td><td><span class="badge badge-status-@a.Status">@a.Status.GetDisplayName()</span></td></tr>
                     }
                     </tbody>
                 </table>

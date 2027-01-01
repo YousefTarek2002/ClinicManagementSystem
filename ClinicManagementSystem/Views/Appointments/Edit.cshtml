@@ -5,8 +5,11 @@
     var doctors = ViewBag.Doctors as List<Employee> ?? new List<Employee>();
 }
 
+<a asp-action="Details" asp-route-id="@Model.Id" class="back-link"><i class="bi bi-arrow-right"></i>العودة إلى تفاصيل الموعد</a>
 <h2 class="mb-4">تعديل الموعد</h2>
 
+<div class="card form-panel">
+<div class="card-body">
 <form asp-action="Edit" method="post">
     <input type="hidden" asp-for="Id" />
     <div asp-validation-summary="All" class="text-danger mb-3"></div>
@@ -52,3 +55,5 @@
     <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
     <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
 </form>
+</div>
+</div>
