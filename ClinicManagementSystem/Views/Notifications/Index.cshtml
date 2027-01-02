@@ -1,0 +1,62 @@
+@model List<Notification>
+@{
+    ViewData["Title"] = "الإشعارات";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>الإشعارات <small class="text-muted">(@Model.Count)</small></h2>
+    @if (Model.Any(n => !n.IsRead))
+    {
+        <form asp-action="MarkAllRead" method="post">
+            <button type="submit" class="btn btn-outline-primary btn-sm">تعليم الكل كمقروء</button>
+        </form>
+    }
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <table class="table mb-0">
+                <thead><tr><th style="width:40px"></th><th>العنوان</th><th>التفاصيل</th><th>التاريخ</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var n in Model)
+                {
+                    <tr class="@(n.IsRead ? "" : "table-active")">
+                        <td>
+                            @switch (n.Type)
+                            {
+                                case NotificationType.Reminder: <i class="bi bi-alarm text-warning"></i> break;
+                                case NotificationType.Warning: <i class="bi bi-exclamation-triangle text-danger"></i> break;
+                                default: <i class="bi bi-info-circle text-info"></i> break;
+                            }
+                        </td>
+                        <td>@n.Title</td>
+                        <td>@n.Message</td>
+                        <td>@n.CreatedOn.ToString("yyyy/MM/dd hh:mm tt")</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                @if (!string.IsNullOrEmpty(n.Url))
+                                {
+                                    <a href="@n.Url" class="btn btn-sm btn-outline-secondary">عرض</a>
+                                }
+                                @if (!n.IsRead)
+                                {
+                                    <form asp-action="MarkRead" method="post">
+                                        <input type="hidden" name="id" value="@n.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">تعليم كمقروء</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="text-muted p-4 mb-0 text-center">لا توجد إشعارات</p>
+        }
+    </div>
+</div>

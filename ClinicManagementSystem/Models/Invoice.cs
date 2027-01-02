@@ -31,6 +31,10 @@ namespace ClinicManagementSystem.Models
         [Display(Name = "ملاحظات")]
         public string? Notes { get; set; }
 
+        // Set once AppointmentReminderBackgroundService has notified reception
+        // that this invoice is overdue, so it is only flagged once.
+        public bool OverdueNotified { get; set; } = false;
+
         public ICollection<InvoiceItem> Items { get; set; } = new List<InvoiceItem>();
         public ICollection<Payment> Payments { get; set; } = new List<Payment>();
 

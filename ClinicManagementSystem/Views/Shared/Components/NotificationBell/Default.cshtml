@@ -1,0 +1,46 @@
+@using ClinicManagementSystem.ViewComponents
+@model NotificationBellViewModel
+
+<div class="dropdown notification-bell">
+    <button class="bell-btn" type="button" id="notifBellBtn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="الإشعارات">
+        <i class="bi bi-bell"></i>
+        @if (Model.UnreadCount > 0)
+        {
+            <span class="bell-badge">@(Model.UnreadCount > 9 ? "9+" : Model.UnreadCount.ToString())</span>
+        }
+    </button>
+    <div class="dropdown-menu dropdown-menu-end notif-menu" aria-labelledby="notifBellBtn">
+        <div class="notif-menu-head">
+            <span>الإشعارات</span>
+            @if (Model.UnreadCount > 0)
+            {
+                <form asp-controller="Notifications" asp-action="MarkAllRead" method="post">
+                    <button type="submit" class="btn-link-sm">تعليم الكل كمقروء</button>
+                </form>
+            }
+        </div>
+        @if (Model.Recent.Any())
+        {
+            @foreach (var n in Model.Recent)
+            {
+                <form asp-controller="Notifications" asp-action="MarkRead" method="post" class="notif-item-form">
+                    <input type="hidden" name="id" value="@n.Id" />
+                    <input type="hidden" name="returnUrl" value="@(n.Url ?? Url.Action("Index", "Notifications"))" />
+                    <button type="submit" class="notif-item @(n.IsRead ? "" : "is-unread")">
+                        <span class="notif-icon notif-icon-@n.Type"><i class="bi @(n.Type == NotificationType.Reminder ? "bi-alarm" : n.Type == NotificationType.Warning ? "bi-exclamation-triangle" : "bi-info-circle")"></i></span>
+                        <span class="notif-body">
+                            <strong>@n.Title</strong>
+                            <span>@n.Message</span>
+                            <small>@n.CreatedOn.ToString("yyyy/MM/dd hh:mm tt")</small>
+                        </span>
+                    </button>
+                </form>
+            }
+        }
+        else
+        {
+            <p class="text-muted text-center py-3 mb-0">لا توجد إشعارات</p>
+        }
+        <a asp-controller="Notifications" asp-action="Index" class="notif-view-all">عرض كل الإشعارات</a>
+    </div>
+</div>

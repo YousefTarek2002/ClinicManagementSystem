@@ -18,6 +18,12 @@ namespace ClinicManagementSystem.Data
         public DbSet<InvoiceItem> InvoiceItems => Set<InvoiceItem>();
         public DbSet<Payment> Payments => Set<Payment>();
         public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+        public DbSet<PatientCondition> PatientConditions => Set<PatientCondition>();
+        public DbSet<MedicalRecord> MedicalRecords => Set<MedicalRecord>();
+        public DbSet<Prescription> Prescriptions => Set<Prescription>();
+        public DbSet<PrescriptionItem> PrescriptionItems => Set<PrescriptionItem>();
+        public DbSet<MedicalAttachment> MedicalAttachments => Set<MedicalAttachment>();
+        public DbSet<Notification> Notifications => Set<Notification>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -96,6 +102,87 @@ namespace ClinicManagementSystem.Data
             {
                 entity.HasIndex(l => l.Timestamp);
                 entity.HasIndex(l => new { l.EntityType, l.EntityId });
+            });
+
+            builder.Entity<PatientCondition>(entity =>
+            {
+                entity.HasOne(c => c.Patient)
+                      .WithMany(p => p.Conditions)
+                      .HasForeignKey(c => c.PatientId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(c => new { c.PatientId, c.Type });
+            });
+
+            builder.Entity<MedicalRecord>(entity =>
+            {
+                entity.HasOne(r => r.Patient)
+                      .WithMany(p => p.MedicalRecords)
+                      .HasForeignKey(r => r.PatientId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(r => r.Doctor)
+                      .WithMany()
+                      .HasForeignKey(r => r.DoctorId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(r => r.Appointment)
+                      .WithMany()
+                      .HasForeignKey(r => r.AppointmentId)
+                      .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasIndex(r => r.PatientId);
+            });
+
+            builder.Entity<Prescription>(entity =>
+            {
+                entity.HasOne(p => p.Patient)
+                      .WithMany(p => p.Prescriptions)
+                      .HasForeignKey(p => p.PatientId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(p => p.Doctor)
+                      .WithMany()
+                      .HasForeignKey(p => p.DoctorId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(p => p.Appointment)
+                      .WithMany()
+                      .HasForeignKey(p => p.AppointmentId)
+                      .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasIndex(p => p.PatientId);
+            });
+
+            builder.Entity<PrescriptionItem>(entity =>
+            {
+                entity.HasOne(i => i.Prescription)
+                      .WithMany(p => p.Items)
+                      .HasForeignKey(i => i.PrescriptionId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            builder.Entity<MedicalAttachment>(entity =>
+            {
+                entity.HasOne(a => a.Patient)
+                      .WithMany(p => p.Attachments)
+                      .HasForeignKey(a => a.PatientId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.MedicalRecord)
+                      .WithMany(r => r.Attachments)
+                      .HasForeignKey(a => a.MedicalRecordId)
+                      .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            builder.Entity<Notification>(entity =>
+            {
+                entity.HasOne(n => n.User)
+                      .WithMany()
+                      .HasForeignKey(n => n.UserId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasIndex(n => new { n.UserId, n.IsRead });
             });
         }
     }

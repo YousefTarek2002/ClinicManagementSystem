@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Uploaded patient attachments (scans / lab results) - runtime data, never committed
+ClinicManagementSystem/MedicalAttachments/
