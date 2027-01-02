@@ -45,6 +45,8 @@ builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Emai
 builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 builder.Services.AddSingleton<InvoicePdfService>();
 builder.Services.AddScoped<AuditService>();
+builder.Services.AddScoped<NotificationService>();
+builder.Services.AddHostedService<AppointmentReminderBackgroundService>();
 
 builder.Services.AddControllersWithViews();
 
