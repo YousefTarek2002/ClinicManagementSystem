@@ -1,0 +1,148 @@
+@using System.Text.Json
+@model ReportsViewModel
+@{
+    ViewData["Title"] = "التقارير والتحليلات";
+    var jsonOptions = new JsonSerializerOptions { };
+}
+
+<div class="dash-head">
+    <div>
+        <span class="eyebrow"><i class="bi bi-bar-chart-line"></i>نظرة شاملة</span>
+        <h1>التقارير والتحليلات</h1>
+        <p>أداء آخر 6 أشهر</p>
+    </div>
+</div>
+
+<div class="stat-strip">
+    <div>
+        <div class="stat-icon"><i class="bi bi-people"></i></div>
+        <div>
+            <div class="stat-label">إجمالي المرضى النشطين</div>
+            <div class="stat-value">@Model.TotalPatients</div>
+        </div>
+    </div>
+    <div>
+        <div class="stat-icon"><i class="bi bi-calendar2-week"></i></div>
+        <div>
+            <div class="stat-label">مواعيد هذا الشهر</div>
+            <div class="stat-value">@Model.TotalAppointmentsThisMonth</div>
+        </div>
+    </div>
+    <div>
+        <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
+        <div>
+            <div class="stat-label">إيرادات هذا الشهر</div>
+            <div class="stat-value num">@Model.TotalRevenueThisMonth.ToString("N0")</div>
+        </div>
+    </div>
+    <div>
+        <div class="stat-icon"><i class="bi bi-exclamation-circle"></i></div>
+        <div>
+            <div class="stat-label">مستحقات غير محصلة</div>
+            <div class="stat-value num">@Model.TotalOutstanding.ToString("N0")</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">الإيرادات والمرضى الجدد - آخر 6 أشهر</div>
+            <div class="card-body">
+                <canvas id="revenueChart" height="110"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">توزيع المواعيد حسب الحالة</div>
+            <div class="card-body">
+                <canvas id="statusChart" height="110"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">أفضل 5 أطباء (حسب عدد المواعيد - آخر 6 أشهر)</div>
+    <div class="card-body p-0">
+        @if (Model.TopDoctors.Any())
+        {
+            <table class="table mb-0">
+                <thead><tr><th>الطبيب</th><th>التخصص</th><th>عدد المواعيد</th><th>المكتملة</th><th>الإيرادات</th></tr></thead>
+                <tbody>
+                @foreach (var d in Model.TopDoctors)
+                {
+                    <tr>
+                        <td>@d.DoctorName</td>
+                        <td>@(d.Specialization ?? "-")</td>
+                        <td>@d.AppointmentsCount</td>
+                        <td>@d.CompletedCount</td>
+                        <td class="num">@d.Revenue.ToString("N2")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="text-muted p-3 mb-0">لا توجد بيانات كافية بعد</p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        const monthLabels = @Html.Raw(JsonSerializer.Serialize(Model.MonthLabels, jsonOptions));
+        const revenueSeries = @Html.Raw(JsonSerializer.Serialize(Model.RevenueSeries, jsonOptions));
+        const patientsSeries = @Html.Raw(JsonSerializer.Serialize(Model.NewPatientsSeries, jsonOptions));
+        const statusLabels = @Html.Raw(JsonSerializer.Serialize(Model.AppointmentStatusLabels, jsonOptions));
+        const statusSeries = @Html.Raw(JsonSerializer.Serialize(Model.AppointmentStatusSeries, jsonOptions));
+
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'bar',
+            data: {
+                labels: monthLabels,
+                datasets: [
+                    {
+                        type: 'line',
+                        label: 'الإيرادات',
+                        data: revenueSeries,
+                        borderColor: '#16647c',
+                        backgroundColor: '#16647c',
+                        yAxisID: 'y',
+                        tension: 0.3
+                    },
+                    {
+                        type: 'bar',
+                        label: 'مرضى جدد',
+                        data: patientsSeries,
+                        backgroundColor: '#e9a23b',
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                interaction: { mode: 'index', intersect: false },
+                scales: {
+                    y: { type: 'linear', position: 'left', title: { display: true, text: 'الإيرادات' } },
+                    y1: { type: 'linear', position: 'right', title: { display: true, text: 'مرضى جدد' }, grid: { drawOnChartArea: false } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusSeries,
+                    backgroundColor: ['#667085', '#25609f', '#9a6412', '#1b7a50', '#b4372b', '#344054']
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    </script>
+}

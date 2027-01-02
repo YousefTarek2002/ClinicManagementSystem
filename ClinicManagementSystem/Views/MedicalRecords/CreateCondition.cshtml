@@ -1,0 +1,39 @@
+@model PatientCondition
+@{
+    var isAllergy = Model.Type == PatientConditionType.Allergy;
+    ViewData["Title"] = isAllergy ? "إضافة حساسية" : "إضافة مرض مزمن";
+}
+
+<a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId" class="back-link"><i class="bi bi-arrow-right"></i>العودة إلى ملف المريض</a>
+<h2 class="mb-4">@ViewData["Title"] <small class="text-muted">- @ViewBag.PatientName</small></h2>
+
+<div class="card form-panel">
+<div class="card-body">
+<form asp-action="CreateCondition" method="post">
+    <input type="hidden" asp-for="PatientId" />
+    <input type="hidden" asp-for="Type" />
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" placeholder="@(isAllergy ? "مثال: بنسلين" : "مثال: السكري")" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Severity" class="form-label"></label>
+            <input asp-for="Severity" class="form-control" placeholder="@(isAllergy ? "خفيفة / متوسطة / شديدة" : "تحت السيطرة / غير منضبط")" />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Notes" class="form-label"></label>
+        <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg ms-1"></i>حفظ</button>
+    <a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId" class="btn btn-secondary">إلغاء</a>
+</form>
+</div>
+</div>
