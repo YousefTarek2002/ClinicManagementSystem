@@ -42,6 +42,194 @@
     </div>
 </div>
 
+@{
+    var allergies = Model.Conditions.Where(c => c.Type == PatientConditionType.Allergy && c.IsActive).ToList();
+    var chronicConditions = Model.Conditions.Where(c => c.Type == PatientConditionType.Chronic && c.IsActive).ToList();
+    var canEditClinical = User.IsInRole("Admin") || User.IsInRole("Doctor");
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-exclamation-triangle ms-1 text-danger"></i>الحساسية</span>
+                @if (canEditClinical)
+                {
+                    <a asp-controller="MedicalRecords" asp-action="CreateCondition" asp-route-patientId="@Model.Id" asp-route-type="@PatientConditionType.Allergy" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg"></i></a>
+                }
+            </div>
+            <div class="card-body">
+                @if (allergies.Any())
+                {
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var c in allergies)
+                        {
+                            <li class="d-flex justify-content-between align-items-center mb-2">
+                                <span><strong>@c.Name</strong>@(string.IsNullOrWhiteSpace(c.Severity) ? "" : $" - {c.Severity}")</span>
+                                @if (canEditClinical)
+                                {
+                                    <form asp-controller="MedicalRecords" asp-action="DeleteCondition" asp-route-id="@c.Id" method="post" onsubmit="return confirm('تأكيد الحذف؟')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">لا توجد حساسية مسجلة</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-heart-pulse ms-1 text-warning"></i>الأمراض المزمنة</span>
+                @if (canEditClinical)
+                {
+                    <a asp-controller="MedicalRecords" asp-action="CreateCondition" asp-route-patientId="@Model.Id" asp-route-type="@PatientConditionType.Chronic" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg"></i></a>
+                }
+            </div>
+            <div class="card-body">
+                @if (chronicConditions.Any())
+                {
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var c in chronicConditions)
+                        {
+                            <li class="d-flex justify-content-between align-items-center mb-2">
+                                <span><strong>@c.Name</strong>@(string.IsNullOrWhiteSpace(c.Severity) ? "" : $" - {c.Severity}")</span>
+                                @if (canEditClinical)
+                                {
+                                    <form asp-controller="MedicalRecords" asp-action="DeleteCondition" asp-route-id="@c.Id" method="post" onsubmit="return confirm('تأكيد الحذف؟')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">لا توجد أمراض مزمنة مسجلة</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (canEditClinical)
+{
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-clipboard2-pulse ms-1"></i>السجل الطبي (الزيارات والتشخيصات)</span>
+            <a asp-controller="MedicalRecords" asp-action="CreateVisit" asp-route-patientId="@Model.Id" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg ms-1"></i>زيارة جديدة</a>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.MedicalRecords.Any())
+            {
+                <table class="table mb-0">
+                    <thead><tr><th>التاريخ</th><th>الطبيب</th><th>التشخيص</th><th>ملاحظات</th></tr></thead>
+                    <tbody>
+                    @foreach (var r in Model.MedicalRecords.OrderByDescending(r => r.VisitDate))
+                    {
+                        <tr>
+                            <td>@r.VisitDate.ToString("yyyy/MM/dd hh:mm tt")</td>
+                            <td>@r.Doctor?.FullName</td>
+                            <td>@r.Diagnosis</td>
+                            <td>@r.Notes</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted p-3 mb-0">لا توجد زيارات مسجلة</p>
+            }
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-prescription2 ms-1"></i>الوصفات الطبية</span>
+            <a asp-controller="MedicalRecords" asp-action="CreatePrescription" asp-route-patientId="@Model.Id" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg ms-1"></i>وصفة جديدة</a>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Prescriptions.Any())
+            {
+                <table class="table mb-0">
+                    <thead><tr><th>التاريخ</th><th>الطبيب</th><th>الأدوية</th></tr></thead>
+                    <tbody>
+                    @foreach (var p in Model.Prescriptions.OrderByDescending(p => p.IssuedOn))
+                    {
+                        <tr>
+                            <td>@p.IssuedOn.ToString("yyyy/MM/dd")</td>
+                            <td>@p.Doctor?.FullName</td>
+                            <td>@string.Join("، ", p.Items.Select(i => i.MedicationName))</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted p-3 mb-0">لا توجد وصفات طبية</p>
+            }
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-paperclip ms-1"></i>المرفقات (أشعة / تحاليل)</div>
+        <div class="card-body">
+            <form asp-controller="MedicalRecords" asp-action="UploadAttachment" asp-route-patientId="@Model.Id" method="post" enctype="multipart/form-data" class="row g-2 align-items-end mb-3">
+                <div class="col-md-5">
+                    <label class="form-label">الملف (PDF أو صورة، حتى 10 ميجابايت)</label>
+                    <input type="file" name="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp" required />
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">وصف</label>
+                    <input type="text" name="description" class="form-control" placeholder="مثال: تحليل دم - 2027/01/01" />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-upload ms-1"></i>رفع</button>
+                </div>
+            </form>
+
+            @if (Model.Attachments.Any())
+            {
+                <table class="table mb-0">
+                    <thead><tr><th>الملف</th><th>الوصف</th><th>التاريخ</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var a in Model.Attachments.OrderByDescending(a => a.UploadedOn))
+                    {
+                        <tr>
+                            <td>@a.FileName</td>
+                            <td>@a.Description</td>
+                            <td>@a.UploadedOn.ToString("yyyy/MM/dd")</td>
+                            <td>
+                                <a asp-controller="MedicalRecords" asp-action="DownloadAttachment" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary" title="تنزيل"><i class="bi bi-download"></i></a>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <form asp-controller="MedicalRecords" asp-action="DeleteAttachment" asp-route-id="@a.Id" method="post" class="d-inline" onsubmit="return confirm('تأكيد حذف المرفق؟')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted mb-0">لا توجد مرفقات</p>
+            }
+        </div>
+    </div>
+}
+
 <div class="card mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
         <span>المواعيد</span>

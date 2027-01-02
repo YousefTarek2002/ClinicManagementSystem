@@ -45,6 +45,7 @@
                 {
                     <div class="nav-group">المالية</div>
                     <a class="@Nav("Invoices")" asp-controller="Invoices" asp-action="Index"><i class="bi bi-receipt"></i>الفواتير</a>
+                    <a class="@Nav("Reports")" asp-controller="Reports" asp-action="Index"><i class="bi bi-bar-chart-line"></i>التقارير والتحليلات</a>
                 }
 
                 @if (isAdmin)
@@ -75,6 +76,8 @@
             <header class="topbar">
                 <button type="button" class="menu-btn" id="menuBtn" aria-label="فتح القائمة"><i class="bi bi-list"></i></button>
                 <span class="today">@DateTime.Today.ArabicDate()</span>
+                <div class="topbar-spacer"></div>
+                @await Component.InvokeAsync("NotificationBell")
             </header>
 
             <div class="app-content">

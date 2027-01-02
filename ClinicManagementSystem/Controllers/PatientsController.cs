@@ -60,7 +60,12 @@ namespace ClinicManagementSystem.Controllers
 
             IQueryable<Patient> query = _context.Patients
                 .Include(p => p.Appointments)
-                    .ThenInclude(a => a.Doctor);
+                    .ThenInclude(a => a.Doctor)
+                .Include(p => p.Conditions)
+                .Include(p => p.MedicalRecords).ThenInclude(r => r.Doctor)
+                .Include(p => p.Prescriptions).ThenInclude(pr => pr.Doctor)
+                .Include(p => p.Prescriptions).ThenInclude(pr => pr.Items)
+                .Include(p => p.Attachments);
 
             if (User.IsInRole("Doctor") && !User.IsInRole("Admin"))
             {
@@ -77,9 +82,16 @@ namespace ClinicManagementSystem.Controllers
                 if (doctorPatient == null) return NotFound();
 
                 // Do not load other doctors' appointments or financial records
-                // into a doctor's patient details page.
+                // into a doctor's patient details page. Conditions (allergies /
+                // chronic diseases) stay visible to every treating doctor for safety.
                 doctorPatient.Appointments = doctorPatient.Appointments
                     .Where(a => a.DoctorId == doctorId)
+                    .ToList();
+                doctorPatient.MedicalRecords = doctorPatient.MedicalRecords
+                    .Where(r => r.DoctorId == doctorId)
+                    .ToList();
+                doctorPatient.Prescriptions = doctorPatient.Prescriptions
+                    .Where(pr => pr.DoctorId == doctorId)
                     .ToList();
 
                 return View(doctorPatient);

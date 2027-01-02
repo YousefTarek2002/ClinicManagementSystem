@@ -15,15 +15,18 @@ namespace ClinicManagementSystem.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly AuditService _auditService;
+        private readonly NotificationService _notificationService;
 
         public AppointmentsController(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
-            AuditService auditService)
+            AuditService auditService,
+            NotificationService notificationService)
         {
             _context = context;
             _userManager = userManager;
             _auditService = auditService;
+            _notificationService = notificationService;
         }
 
         public async Task<IActionResult> Index(DateTime? date, int? doctorId)
@@ -175,6 +178,19 @@ namespace ClinicManagementSystem.Controllers
 
             await _auditService.LogAsync("Create", "Appointment", appointment.Id.ToString(),
                 $"حجز موعد للمريض #{appointment.PatientId} مع الطبيب #{appointment.DoctorId} في {appointment.AppointmentDateTime:yyyy/MM/dd hh:mm tt}");
+
+            var doctorUser = await _userManager.Users
+                .FirstOrDefaultAsync(u => u.EmployeeId == appointment.DoctorId && u.IsActive);
+            if (doctorUser != null)
+            {
+                var patientName = (await _context.Patients.FindAsync(appointment.PatientId))?.FullName;
+                await _notificationService.NotifyUserAsync(
+                    doctorUser.Id,
+                    "موعد جديد",
+                    $"تم حجز موعد جديد لك مع {patientName} في {appointment.AppointmentDateTime:yyyy/MM/dd hh:mm tt}",
+                    Url.Action(nameof(Details), new { id = appointment.Id }),
+                    NotificationType.Info);
+            }
 
             TempData["Success"] = "تم حجز الموعد بنجاح";
             return RedirectToAction(nameof(Index), new { date = appointment.AppointmentDateTime.Date });
