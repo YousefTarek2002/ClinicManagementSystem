@@ -40,6 +40,10 @@ namespace ClinicManagementSystem.Models
         [Display(Name = "تاريخ الإنشاء")]
         public DateTime CreatedOn { get; set; } = DateTime.Now;
 
+        // Set once AppointmentReminderBackgroundService has sent the "قرب الموعد"
+        // reminder, so it is never sent twice for the same appointment.
+        public bool ReminderSent { get; set; } = false;
+
         [NotMapped]
         public DateTime AppointmentEnd => AppointmentDateTime.AddMinutes(DurationMinutes);
 

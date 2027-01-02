@@ -67,6 +67,10 @@ namespace ClinicManagementSystem.Models
 
         public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
         public ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
+        public ICollection<PatientCondition> Conditions { get; set; } = new List<PatientCondition>();
+        public ICollection<MedicalRecord> MedicalRecords { get; set; } = new List<MedicalRecord>();
+        public ICollection<Prescription> Prescriptions { get; set; } = new List<Prescription>();
+        public ICollection<MedicalAttachment> Attachments { get; set; } = new List<MedicalAttachment>();
 
         [Display(Name = "العمر")]
         public int Age
